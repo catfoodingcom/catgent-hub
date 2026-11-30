@@ -1,6 +1,6 @@
 # Is it fair food? Checked tokenized stocks on BNB Chain
 
-Tokenized US stocks trade 24/7 on BNB Chain. **CoAgentic Markets** checks each one against the real share before anyone buys:
+Tokenized US stocks trade 24/7 on BNB Chain. **The Catfooding engine** (built on CoAgentic Markets) checks each one against the real share before anyone buys:
 - Do three independent prices agree?
 - Is the oracle's own consensus healthy?
 - Is there enough liquidity to sell again?
@@ -9,7 +9,7 @@ Tokenized US stocks trade 24/7 on BNB Chain. **CoAgentic Markets** checks each o
 It answers **REFUSE**, **WAIT** or **WATCH**, publishes every reading behind the answer, and **attests its verdicts on BNB Chain** next to an oracle price that the contract verifies itself. **Catfooding's cat** is one client of that feed: it shows the verdicts as a picky cat that only eats checked food. Any other agent or app can read the same feed.
 
 **Live**
-- Engine page (CoAgentic Markets): https://coagentic.markets/research/bnb
+- Engine page (hosted on CoAgentic Markets): https://coagentic.markets/research/bnb
 - Cat client: https://preview.catfooding.com/bnb
 - Engine feed (JSON, public): https://tv.coagentic.markets/api/public/bnb
 - Contract (BNB Smart Chain testnet): [`CatVerdicts` 0x0768597770EDF130B59a9661495d1cbAF8904bB4](https://testnet.bscscan.com/address/0x0768597770EDF130B59a9661495d1cbAF8904bB4). The engine records a batch every 10 minutes.
@@ -23,7 +23,7 @@ Raw data goes into the engine, which turns it into checked data, which the cat r
 | Layer | What it does | Where |
 |---|---|---|
 | **Raw data** | Atlas Oracle and CoinMarketCap: prices, volumes, pool liquidity, consensus scores | Atlas's BNB Chain feed contract and APIs, CMC Pro API |
-| **CoAgentic Markets (engine)** | adds the real share price and US market hours, cross-checks the three prices, checks exit liquidity, gives the verdict, and attests it on-chain | [`engine/`](engine/): the BNB module as it runs inside CoAgentic Markets |
+| **The Catfooding engine** | adds the real share price and US market hours, cross-checks the three prices, checks exit liquidity, gives the verdict, and attests it on-chain | [`engine/`](engine/): the BNB module, running on CoAgentic Markets' infrastructure |
 | **Proof** | `CatVerdicts` verifies Atlas's signed price and refuses a "fair" verdict that the price contradicts | [`contracts/`](contracts/) |
 | **Client** | the cat page reads the engine's public feed and shows it | [`app/`](app/) |
 
@@ -35,7 +35,7 @@ Raw data goes into the engine, which turns it into checked data, which the cat r
 | **Atlas Oracle, signed API** | `POST /report/v1/price/latest` | consensus health (HEALTHY / DEGRADED…), and the signed prices the contract verifies |
 | **CoinMarketCap Pro API** | `/v2/cryptocurrency/quotes/latest` | market price, 24h volume, market cap |
 | **CoinMarketCap DEX API** | `/v1/dex/token?platform=bsc` | DEX price and pool liquidity on BNB Chain |
-| **CoAgentic Markets** | the real share price and US market hours | the fairness reference |
+| **The engine's real-share snapshot** | the real share price and US market hours | the fairness reference |
 
 The tokens are bStocks on BNB Smart Chain: NVDAB, TSLAB, SPCXB, MSTRB, CRCLB and AAPLB (Atlas feeds 934, 933, 938, 939, 936 and 979).
 
@@ -92,7 +92,7 @@ npm install
 npm run dev             # http://localhost:3000/bnb
 ```
 
-**The engine module.** [`engine/`](engine/) is the BNB module as deployed inside CoAgentic Markets:
+**The engine module.** [`engine/`](engine/) is the Catfooding engine's BNB module, as deployed on CoAgentic Markets' infrastructure:
 - `lib/bnb/`: the sources, the rules, the snapshot and the on-chain recording;
 - the two routes: `GET /api/public/bnb` serves the feed, `POST /api/public/bnb/record` attests a batch;
 - `ops/`: the 10-minute systemd timer.
@@ -103,7 +103,7 @@ It needs:
 - `BNB_RECORD_SECRET`;
 - the engine's real-share snapshot.
 
-The rest of CoAgentic Markets is a separate, private codebase; this module and its public feed are what the BNB lane uses.
+CoAgentic Markets is a separate, private codebase and product. This module and its public feed are what the Catfooding engine uses on BNB Chain.
 
 **The contract** (Foundry):
 
